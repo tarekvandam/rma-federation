@@ -30,7 +30,7 @@ export default function Membership() {
           setPlans(data);
           const names = data.map((p) => (isAr ? p.name_ar : p.name_en));
           setPlanOptions(names);
-          setSelectedPlan(names[1] || names[0]);
+          setSelectedPlan("");
         }
       });
   }, [locale]);
@@ -115,7 +115,7 @@ export default function Membership() {
                     <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">{t.title}</h2>
                   </div>
                   <span className="inline-flex rounded-full bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-300">
-                    {plans.length} plans
+                    {isAr ? `${plans.length} باقات` : `${plans.length} plans`}
                   </span>
                 </div>
 
@@ -179,8 +179,12 @@ export default function Membership() {
                 <select
                   value={selectedPlan}
                   onChange={(event) => setSelectedPlan(event.target.value)}
+                  required
                   className="mt-3 w-full rounded-3xl border border-white/10 bg-black/60 px-4 py-3 text-white outline-none transition focus:border-red-500/70"
                 >
+                  <option value="" disabled className="bg-[#0f1114] text-gray-400">
+                    {isAr ? "اختر الباقة" : "Choose your plan"}
+                  </option>
                   {planOptions.map((option) => (
                     <option key={option} value={option} className="bg-[#0f1114] text-white">
                       {option}
@@ -356,4 +360,4 @@ function VerifyForm() {
       )}
     </div>
   );
-}
+        }
