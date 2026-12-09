@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next'
 import { siteMetadata } from '@/lib/seo'
 import { AR_PATHS, toArPath } from '@/lib/localePath'
+import { supabase } from '@/lib/supabase'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[0]['changeFrequency']; priority: number }> = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.9 },
@@ -32,6 +33,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     } else {
       entries.push({ url, lastModified: new Date(), changeFrequency, priority })
     }
+  }
+
+  // One entry per coach profile page.
+  try {
+    const { data: coaches } = await supabase.from('course_coaches').select('id, slug')
+    for (const coach of coaches || []) {
+      entries.push({
+        url: `${siteMetadata.url}/players/coaches/${coach.slug || coach.id}`,
+        lastModified: new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.5,
+      })
+    }
+  } catch {
+    // A sitemap must never fail the build; the coach pages stay reachable from /players/coaches.
   }
 
   return entries

@@ -1,16 +1,18 @@
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { generateMetadata } from "@/lib/seo";
 
 export const metadata = generateMetadata(
   "Coaches & Referees — RMA Federation",
-  "Meet the coaches and referees of the Real Martial Art Federation, with their country and degree.",
-  "تعرف على مدربي وحكام اتحاد الفنون القتالية الحقيقية مع الدولة والدرجة."
+  "Meet the coaches and referees of the Real Martial Art Federation, with their country, degree, certificates and full profile.",
+  "تعرف على مدربي وحكام اتحاد الفنون القتالية الحقيقية مع الدولة والدرجة والشهادات والملف الكامل."
 );
 
 export const dynamic = "force-dynamic";
 
 type Coach = {
   id: number;
+  slug: string | null;
   name: string;
   image: string;
   country: string;
@@ -36,6 +38,7 @@ export default async function CoachesPage() {
           <p className="text-gray-400 text-lg">
             Meet the coaches and referees of the Real Martial Art Federation
           </p>
+          <p className="text-gray-500 text-sm mt-2">Tap any photo to open the full profile.</p>
           <a
             href="/players"
             className="inline-flex mt-6 rounded-full border border-zinc-700 px-5 py-2 text-sm text-gray-300 hover:border-red-600 hover:text-white transition"
@@ -50,9 +53,10 @@ export default async function CoachesPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {(coaches as Coach[])?.map((coach) => (
-            <div
+            <Link
               key={coach.id}
-              className="bg-zinc-900 rounded-2xl border border-zinc-800 group hover:border-red-600/40 transition-all duration-300"
+              href={`/players/coaches/${coach.slug || coach.id}`}
+              className="bg-zinc-900 rounded-2xl border border-zinc-800 group hover:border-red-600/40 transition-all duration-300 flex flex-col"
             >
               <div className="relative bg-zinc-800 overflow-hidden rounded-t-2xl" style={{ aspectRatio: "3/4" }}>
                 {coach.image ? (
@@ -79,7 +83,11 @@ export default async function CoachesPage() {
                   {coach.country && <p className="text-xs text-gray-400">{coach.country}</p>}
                 </div>
               </div>
-            </div>
+              <div className="px-4 py-3 text-sm text-gray-400 group-hover:text-red-400 transition flex items-center justify-between">
+                <span>View profile</span>
+                <span aria-hidden>→</span>
+              </div>
+            </Link>
           ))}
         </div>
       </div>
