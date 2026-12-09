@@ -113,6 +113,11 @@ export default function Membership() {
                   <div>
                     <p className="text-sm uppercase tracking-[0.35em] text-red-400/80">{t.badge}</p>
                     <h2 className="mt-4 text-3xl font-black text-white sm:text-4xl">{t.title}</h2>
+                    <p className="mt-3 text-xs text-gray-500">
+                      {isAr
+                        ? "الأسعار بالجنيه المصري للعضوية داخل مصر."
+                        : "Prices are in US dollars for international membership."}
+                    </p>
                   </div>
                   <span className="inline-flex rounded-full bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-300">
                     {isAr ? `${plans.length} باقات` : `${plans.length} plans`}
@@ -360,4 +365,4 @@ function VerifyForm() {
       )}
     </div>
   );
-        }
+}
