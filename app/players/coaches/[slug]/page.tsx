@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { generateMetadata as pageMetadata, siteMetadata } from "@/lib/seo";
+import { COACH_DETAIL_FIELDS, CoachDetail, detailValue } from "@/lib/coachDetails";
 
 export const dynamic = "force-dynamic";
 
 type Certificate = { title?: string; issuer?: string; year?: string; note?: string; image?: string };
-type Detail = { label?: string; value?: string };
+type Detail = CoachDetail;
 
 type Coach = {
   id: number;
@@ -67,7 +68,12 @@ export default async function CoachProfilePage({ params }: { params: Promise<{ s
   if (!coach) notFound();
 
   const certificates = (coach.certificates || []).filter((c) => c && (c.title || c.image));
-  const details = (coach.details || []).filter((d) => d && (d.label || d.value));
+  // Fixed detail fields, in a stable order; anything empty is skipped.
+  const details = COACH_DETAIL_FIELDS.map((f) => ({
+    label: f.labelEn,
+    key: f.key,
+    value: detailValue(coach.details, f.key),
+  })).filter((d) => d.value !== "");
   const role = (coach.title || "").trim();
   const bio = (coach.bio || "").trim();
   const bioAr = (coach.bio_ar || "").trim();
@@ -142,10 +148,18 @@ export default async function CoachProfilePage({ params }: { params: Promise<{ s
               Details <span className="text-red-600">/ التفاصيل</span>
             </h2>
             <dl className="bg-zinc-900 rounded-2xl border border-zinc-800 divide-y divide-zinc-800">
-              {details.map((d, i) => (
-                <div key={i} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 px-5 py-4">
+              {details.map((d) => (
+                <div key={d.key} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6 px-5 py-4">
                   <dt className="text-sm uppercase tracking-wider text-gray-500 sm:w-56 shrink-0">{d.label}</dt>
-                  <dd className="text-gray-200 whitespace-pre-line">{d.value}</dd>
+                  <dd className="text-gray-200 whitespace-pre-line">
+                    {d.key === "phone" ? (
+                      <a href={`tel:${d.value.replace(/\s+/g, "")}`} className="hover:text-red-400 transition">
+                        {d.value}
+                      </a>
+                    ) : (
+                      d.value
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>

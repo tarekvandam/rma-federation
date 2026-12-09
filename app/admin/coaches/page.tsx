@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
 import { coachSlug } from "../../../lib/slug";
+import { COACH_DETAIL_FIELDS, detailValue } from "../../../lib/coachDetails";
 
 // Shrinks big phone photos before upload so the public page stays fast.
 async function shrinkImage(file: File): Promise<Blob> {
@@ -25,7 +26,6 @@ async function shrinkImage(file: File): Promise<Blob> {
 }
 
 type CertRow = { title: string; issuer: string; year: string; note: string; image: string; file?: File | null };
-type DetailRow = { label: string; value: string };
 
 const emptyCert: CertRow = { title: "", issuer: "", year: "", note: "", image: "", file: null };
 
@@ -45,7 +45,7 @@ export default function AdminCoachesPage() {
   const [editBio, setEditBio] = useState("");
   const [editBioAr, setEditBioAr] = useState("");
   const [editCerts, setEditCerts] = useState<CertRow[]>([]);
-  const [editDetails, setEditDetails] = useState<DetailRow[]>([]);
+  const [editDetailValues, setEditDetailValues] = useState<Record<string, string>>({});
   const [editImage, setEditImage] = useState<File | null>(null);
 
   async function fetchData() {
@@ -108,7 +108,9 @@ export default function AdminCoachesPage() {
     setEditBio(item.bio || "");
     setEditBioAr(item.bio_ar || "");
     setEditCerts(Array.isArray(item.certificates) ? item.certificates.map((c: any) => ({ ...emptyCert, ...c, file: null })) : []);
-    setEditDetails(Array.isArray(item.details) ? item.details.map((d: any) => ({ label: d.label || "", value: d.value || "" })) : []);
+    const values: Record<string, string> = {};
+    for (const f of COACH_DETAIL_FIELDS) values[f.key] = detailValue(item.details, f.key);
+    setEditDetailValues(values);
     setEditImage(null);
   }
 
@@ -133,9 +135,9 @@ export default function AdminCoachesPage() {
       certificates.push({ title: c.title.trim(), issuer: c.issuer.trim(), year: c.year.trim(), note: c.note.trim(), image: img });
     }
 
-    const details = editDetails
-      .filter((d) => d.label.trim() || d.value.trim())
-      .map((d) => ({ label: d.label.trim(), value: d.value.trim() }));
+    const details = COACH_DETAIL_FIELDS
+      .map((f) => ({ key: f.key, value: (editDetailValues[f.key] || "").trim() }))
+      .filter((d) => d.value !== "");
 
     const { error } = await supabase.from("course_coaches").update({
       name: editName,
@@ -161,11 +163,9 @@ export default function AdminCoachesPage() {
   function addCert() { setEditCerts([...editCerts, { ...emptyCert }]); }
   function removeCert(i: number) { setEditCerts(editCerts.filter((_, idx) => idx !== i)); }
 
-  function updateDetail(i: number, patch: Partial<DetailRow>) {
-    setEditDetails(editDetails.map((d, idx) => (idx === i ? { ...d, ...patch } : d)));
+  function setDetail(key: string, value: string) {
+    setEditDetailValues((prev) => ({ ...prev, [key]: value }));
   }
-  function addDetail() { setEditDetails([...editDetails, { label: "", value: "" }]); }
-  function removeDetail(i: number) { setEditDetails(editDetails.filter((_, idx) => idx !== i)); }
 
   const inputClass = "w-full bg-black border border-zinc-700 p-3 rounded-xl outline-none focus:border-green-500 text-white";
   const smallInput = "w-full bg-black border border-zinc-700 px-3 py-2 rounded-lg outline-none focus:border-green-500 text-white text-sm";
@@ -295,18 +295,21 @@ export default function AdminCoachesPage() {
             </div>
 
             <div className={sectionClass}>
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-bold text-gray-300">تفاصيل إضافية</p>
-                <button type="button" onClick={addDetail} className="text-sm bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-lg text-white">+ إضافة سطر</button>
+              <p className="text-sm font-bold text-gray-300">التفاصيل</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {COACH_DETAIL_FIELDS.map((f) => (
+                  <label key={f.key} className="block">
+                    <span className="block text-xs text-gray-400 mb-1">{f.labelAr}</span>
+                    <input
+                      type="text"
+                      value={editDetailValues[f.key] || ""}
+                      onChange={(e) => setDetail(f.key, e.target.value)}
+                      className={smallInput}
+                      placeholder={f.labelAr}
+                    />
+                  </label>
+                ))}
               </div>
-              {editDetails.length === 0 && <p className="text-xs text-zinc-500">زي: رقم الرخصة، النادي، سنوات الخبرة، التخصص.</p>}
-              {editDetails.map((d, i) => (
-                <div key={i} className="flex gap-2 items-center">
-                  <input type="text" value={d.label} onChange={(e) => updateDetail(i, { label: e.target.value })} className={smallInput} placeholder="العنوان" />
-                  <input type="text" value={d.value} onChange={(e) => updateDetail(i, { value: e.target.value })} className={smallInput} placeholder="القيمة" />
-                  <button type="button" onClick={() => removeDetail(i)} className="text-xs text-red-400 hover:text-red-300 shrink-0">حذف</button>
-                </div>
-              ))}
             </div>
 
             <div className="flex gap-3">
