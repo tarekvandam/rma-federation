@@ -23,7 +23,8 @@ export type StaticNewsPost = {
   content: Record<NewsLang, NewsPostContent>;
 };
 
-export const POSTER_IMAGE = "/images/news/worldwide-alliance-poster.jpg";
+export const POSTER_IMAGE =
+  "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1796849404629.jpg";
 
 export const staticNewsPosts: StaticNewsPost[] = [
   {
