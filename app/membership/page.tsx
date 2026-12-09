@@ -3,8 +3,8 @@ import { generateMetadata } from "@/lib/seo";
 
 export const metadata = generateMetadata(
   "Membership — Join RMA Federation",
-  "Join the World Real Martial Art Federation. Choose from Warrior, Champion, or Elite membership plans for exclusive martial arts training, events, coaching, and community access.",
-  "انضم إلى الاتحاد الدولى لفن القتال الواقعى. اختر من خطط العضوية: محارب، بطل، أو نخبة للوصول الحصري إلى التدريب القتالي والفعاليات والتدريب الشخصي.",
+  "Join the World Real Martial Art Federation. Nine membership levels, from entry registration to international competition, for athletes, coaches, referees, academies and branches.",
+  "انضم إلى الاتحاد الدولى لفن القتال الواقعى. تسع باقات عضوية، من مستوى الانضمام لحد المنافسة الدولية، للرياضيين والمدربين والحكام والمراكز والفروع.",
   undefined, "/membership"
 );
 
