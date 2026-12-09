@@ -18,7 +18,7 @@ export const translations = {
       contact: "Contact",
       countries: "Countries",
       promotion: "Promotion & Rules",
-      players: "Players & Coaches",
+      players: "Athletes & Coaches",
       partners: "Partners",
       languageToggle: "عربي",
       openMenu: "Open menu",

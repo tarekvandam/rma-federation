@@ -43,7 +43,7 @@ export default async function CoachesPage() {
             href="/players"
             className="inline-flex mt-6 rounded-full border border-zinc-700 px-5 py-2 text-sm text-gray-300 hover:border-red-600 hover:text-white transition"
           >
-            ← Back to Players
+            ← Back to Athletes
           </a>
         </div>
 
