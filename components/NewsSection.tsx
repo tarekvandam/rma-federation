@@ -6,6 +6,7 @@ import { useLanguage } from "./LanguageProvider";
 import { translations } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { dbNewsSlug, postPath, staticNewsPosts } from "@/lib/news";
 
 type NewsItem = {
   id: string;
@@ -13,6 +14,7 @@ type NewsItem = {
   description: string;
   image: string;
   created_at: string;
+  href: string;
 };
 
 export default function NewsSection() {
@@ -21,19 +23,40 @@ export default function NewsSection() {
   const [news, setNews] = useState<NewsItem[]>([]);
 
   useEffect(() => {
+    const staticItems: NewsItem[] = staticNewsPosts.map((post) => ({
+      id: post.id,
+      title: post.content[locale].title,
+      description: post.content[locale].summary,
+      image: post.image,
+      created_at: post.date,
+      href: postPath(locale, post.slug[locale]),
+    }));
+
     async function fetchNews() {
       const { data } = await supabase
         .from("news")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(3);
-      if (data && data.length > 0) {
-        setNews(data);
+      const dbItems: NewsItem[] = (data || []).map((item: any) => ({
+        id: String(item.id),
+        title: item.title || "",
+        description: item.description || "",
+        image: item.image || "",
+        created_at: item.created_at || "",
+        href: postPath(locale, dbNewsSlug(item.id)),
+      }));
+      const merged = [...staticItems, ...dbItems].sort((a, b) =>
+        a.created_at < b.created_at ? 1 : -1
+      );
+      if (merged.length > 0) {
+        setNews(merged.slice(0, 3));
       } else {
         const defaults = t.items.map((item: any, index: number) => ({
           id: String(index),
           ...item,
           created_at: new Date().toISOString(),
+          href: "/news",
         }));
         setNews(defaults);
       }
@@ -78,7 +101,7 @@ export default function NewsSection() {
               whileHover={{ y: -6 }}
               className="group overflow-hidden rounded-[32px] border border-zinc-800/80 bg-[#0f1114] shadow-[0_25px_60px_rgba(0,0,0,0.4)] transition-all duration-500 hover:-translate-y-1 hover:border-red-600/40 hover:shadow-red-900/20"
             >
-              <Link href="/news">
+              <Link href={item.href}>
                 <div className="relative h-72 overflow-hidden bg-gray-800">
                   {item.image && (
                     <div
@@ -99,7 +122,7 @@ export default function NewsSection() {
                     <h3 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
                       {item.title}
                     </h3>
-                    <p className="text-sm leading-7 text-gray-400 sm:text-base">
+                    <p className="whitespace-pre-line text-sm leading-7 text-gray-400 sm:text-base">
                       {item.description}
                     </p>
                   </div>

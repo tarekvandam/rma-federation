@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { siteMetadata } from '@/lib/seo'
 import { AR_PATHS, toArPath } from '@/lib/localePath'
 import { supabase } from '@/lib/supabase'
+import { dbNewsSlug, postPath, staticNewsPosts } from '@/lib/news'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[0]['changeFrequency']; priority: number }> = [
@@ -33,6 +34,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     } else {
       entries.push({ url, lastModified: new Date(), changeFrequency, priority })
     }
+  }
+
+  // One entry per news post, with the Arabic and English pages linked.
+  for (const post of staticNewsPosts) {
+    const enUrl = `${siteMetadata.url}${postPath('en', post.slug.en)}`
+    const arUrl = `${siteMetadata.url}${postPath('ar', post.slug.ar)}`
+    const alternates = { languages: { en: enUrl, ar: arUrl } }
+    entries.push({ url: enUrl, lastModified: new Date(post.date), changeFrequency: 'monthly', priority: 0.8, alternates })
+    entries.push({ url: arUrl, lastModified: new Date(post.date), changeFrequency: 'monthly', priority: 0.8, alternates })
+  }
+
+  // One entry per news item stored in the database.
+  try {
+    const { data: newsRows } = await supabase.from('news').select('id, created_at')
+    for (const row of newsRows || []) {
+      entries.push({
+        url: `${siteMetadata.url}${postPath('en', dbNewsSlug(row.id))}`,
+        lastModified: row.created_at ? new Date(row.created_at) : new Date(),
+        changeFrequency: 'monthly',
+        priority: 0.6,
+      })
+    }
+  } catch {
+    // A sitemap must never fail the build.
   }
 
   // One entry per coach profile page.

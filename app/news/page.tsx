@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabase";
 import { generateMetadata } from "@/lib/seo";
+import { dbNewsSlug, postPath, staticNewsPosts } from "@/lib/news";
 
 export const metadata = generateMetadata(
   "News — RMA Federation Latest Updates",
@@ -8,6 +9,15 @@ export const metadata = generateMetadata(
 );
 
 export const dynamic = "force-dynamic";
+
+type NewsCard = {
+  key: string;
+  title: string;
+  description: string;
+  image: string;
+  href: string;
+  created_at: string;
+};
 
 type Partner = {
   id: number;
@@ -24,6 +34,28 @@ export default async function NewsPage() {
   ]);
 
   const news = newsRes.status === "fulfilled" ? newsRes.value.data : null;
+
+  const staticCards: NewsCard[] = staticNewsPosts.map((post) => ({
+    key: post.id,
+    title: post.content.ar.title,
+    description: post.content.ar.summary,
+    image: post.image,
+    href: postPath("ar", post.slug.ar),
+    created_at: post.date,
+  }));
+
+  const dbCards: NewsCard[] = (news || []).map((item: any) => ({
+    key: `db-${item.id}`,
+    title: item.title || "",
+    description: item.description || "",
+    image: item.image || "",
+    href: postPath("ar", dbNewsSlug(item.id)),
+    created_at: item.created_at || "",
+  }));
+
+  const cards: NewsCard[] = [...staticCards, ...dbCards].sort((a, b) =>
+    a.created_at < b.created_at ? 1 : -1
+  );
   const rawPartners = partnersRes.status === "fulfilled" ? partnersRes.value.data : null;
   const partners: Partner[] = (rawPartners || [])
     .filter((item: any) => item.title?.startsWith("[PARTNER]"))
@@ -55,31 +87,43 @@ export default async function NewsPage() {
         {/* News Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-          {news?.map((item) => (
+          {cards.map((item) => (
             <div
-              key={item.id}
-              className="bg-zinc-900 border border-zinc-800 hover:border-red-600 transition rounded-2xl overflow-hidden"
+              key={item.key}
+              className="bg-zinc-900 border border-zinc-800 hover:border-red-600 transition rounded-2xl overflow-hidden flex flex-col"
             >
 
               {/* Image */}
-              {item.image ? (
-                <a href={item.image} target="_blank" rel="noopener noreferrer"><img src={item.image} alt={item.title} className="w-full h-auto" /></a>
-              ) : (
-                <div className="h-60 w-full bg-zinc-800 flex items-center justify-center">
-                  <span className="text-gray-600 text-4xl">📰</span>
-                </div>
-              )}
+              <a href={item.href} className="block">
+                {item.image ? (
+                  <img src={item.image} alt={item.title} className="w-full h-auto" />
+                ) : (
+                  <div className="h-60 w-full bg-zinc-800 flex items-center justify-center">
+                    <span className="text-gray-600 text-4xl">📰</span>
+                  </div>
+                )}
+              </a>
 
               {/* Content */}
-              <div className="p-6">
+              <div className="p-6 flex flex-col flex-1">
 
                 <h2 className="text-2xl font-bold mb-4">
-                  {item.title}
+                  <a href={item.href} className="hover:text-red-500 transition">
+                    {item.title}
+                  </a>
                 </h2>
 
-                <p className="text-gray-400 leading-8">
+                <p className="whitespace-pre-line text-gray-400 leading-8">
                   {item.description}
                 </p>
+
+                <a
+                  href={item.href}
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-red-400 hover:text-white transition"
+                >
+                  اقرأ الخبر كاملًا
+                  <span aria-hidden="true">←</span>
+                </a>
 
               </div>
 
