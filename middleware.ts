@@ -8,7 +8,9 @@ export async function middleware(request: NextRequest) {
 
   if (pathname === "/ar" || pathname.startsWith("/ar/")) {
     const rest = pathname.replace(/^\/ar/, "").replace(/\/+$/, "") || "/";
-    if (!AR_PATHS.includes(rest)) {
+    // News posts have an Arabic page of their own under /ar/news/<slug>.
+    const isNewsPost = rest.startsWith("/news/");
+    if (!AR_PATHS.includes(rest) && !isNewsPost) {
       const url = request.nextUrl.clone();
       url.pathname = rest;
       return NextResponse.redirect(url);
