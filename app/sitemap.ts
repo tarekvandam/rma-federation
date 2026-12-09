@@ -4,6 +4,9 @@ import { AR_PATHS, toArPath } from '@/lib/localePath'
 import { supabase } from '@/lib/supabase'
 import { dbNewsSlug, postPath, staticNewsPosts } from '@/lib/news'
 
+// Built from the live news table on every request, so removed posts drop out
+export const dynamic = "force-dynamic"
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: Array<{ path: string; changeFrequency: MetadataRoute.Sitemap[0]['changeFrequency']; priority: number }> = [
     { path: '/', changeFrequency: 'weekly', priority: 1 },
