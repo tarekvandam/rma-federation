@@ -13,6 +13,15 @@ export type NewsPostContent = {
   title: string;
   summary: string;
   body: string;
+  // Short label above the title on the post page (defaults to "Press release").
+  kicker?: string;
+  // One sentence given its own highlighted block, in the founder's own words.
+  highlight?: string;
+};
+
+export type NewsGalleryImage = {
+  src: string;
+  caption: Record<NewsLang, string>;
 };
 
 export type StaticNewsPost = {
@@ -21,12 +30,89 @@ export type StaticNewsPost = {
   image: string;
   slug: Record<NewsLang, string>;
   content: Record<NewsLang, NewsPostContent>;
+  // Documents shown under the post, each with its own caption.
+  gallery?: NewsGalleryImage[];
+  galleryTitle?: Record<NewsLang, string>;
 };
+
+// KMAIA announcement images. One place for the three file names.
+const KMAIA_CARD = "/news/kmaia-announcement-card.jpg";
+const KMAIA_CERT = "/news/kmaia-life-membership-certificate.jpg";
+const KMAIA_LETTER = "/news/kmaia-appointment-letter.jpg";
 
 export const POSTER_IMAGE =
   "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1796849404629.jpg";
 
 export const staticNewsPosts: StaticNewsPost[] = [
+  {
+    id: "kmaia-life-membership-2026",
+    date: "2026-12-13T07:00:00.000Z",
+    image: KMAIA_CARD,
+    slug: {
+      en: "kmaia-life-membership-national-representative-egypt",
+      ar: "udwiyat-hayah-kmaia-mumathil-watani-misr",
+    },
+    galleryTitle: {
+      ar: "المستندات الرسمية",
+      en: "Official documents",
+    },
+    gallery: [
+      {
+        src: KMAIA_CERT,
+        caption: {
+          ar: "شهادة العضوية مدى الحياة من الاتحاد الكوري لمدربي الفنون القتالية (KMAIA) — رقم العضوية 120926، بتاريخ 9 ديسمبر 2026.",
+          en: "KMAIA Life Membership Certificate — Life Membership Number 120926, dated December 9, 2026.",
+        },
+      },
+      {
+        src: KMAIA_LETTER,
+        caption: {
+          ar: "خطاب التعيين الرسمي من الاتحاد، الموقّع من المدير الدولي Master Richard H. Hackworth، بتاريخ 9 ديسمبر 2026.",
+          en: "The official Letter of Appointment, signed by International Director Master Richard H. Hackworth, December 9, 2026.",
+        },
+      },
+    ],
+    content: {
+      ar: {
+        title: `إنجاز دولي جديد لـ REAL MARTIAL ART (RMA)`,
+        kicker: `إعلان رسمي`,
+        summary: `حصول RMA على عضوية مدى الحياة في الاتحاد الكوري لمدربي الفنون القتالية (KMAIA)، وتعيين طارق سيد إبراهيم ممثلاً وطنياً للاتحاد في مصر، واعتماد فن القتال الواقعى لجنةً مستقلة داخل الاتحاد.`,
+        highlight: `قرار رسمى بأن فن القتال الواقعى أصبح لجنه مستقله داخل الاتحاد الدولى`,
+        body: `بكل فخر واعتزاز، أعلن عن حصولي على عضوية مدى الحياة (Life Membership) في الاتحاد الكوري لمدربي الفنون القتالية (KMAIA)، وتعييني رسمياً ممثلاً وطنياً للاتحاد في جمهورية مصر العربية (National Representative – Egypt)، من خلال التعيين الرسمي الصادر مباشرة عن الاتحاد في كوريا.
+
+REAL MARTIAL ART (RMA)
+
+تمثل هذه الخطوة إضافة مهمة لمسيرتنا الدولية، وفرصة جديدة لتوسيع شبكة علاقاتنا وتعاوننا مع المؤسسات القتالية العالمية، وتبادل الخبرات والمعرفة، وفتح آفاق جديدة للتعاون والانتشار الدولي.
+
+ونؤكد أن RMA تحتفظ باستقلالها الفني الكامل وهويتها ومنهجها الخاص، وأننا نؤمن بأن التعاون الدولي هو طريق لتطوير الفنون القتالية وتعزيز حضورها عالمياً.
+
+رسالة شكر وتقدير
+
+خالص الشكر والتقدير إلى Master Richard H. Hackworth على ثقته ودعمه وتقديره، وعلى مساهمته في هذه الخطوة المهمة. أعتز بهذه الثقة وأتطلع إلى مستقبل مليء بالعمل المشترك والإنجازات.
+
+من مصر إلى العالم... RMA مستمرة في بناء مستقبلها الدولي!`,
+      },
+      en: {
+        title: `New International Milestone for REAL MARTIAL ART (RMA)`,
+        kicker: `Official announcement`,
+        summary: `RMA receives Life Membership in the Korean Martial Arts Instructors Association (KMAIA), its founder is appointed National Representative for Egypt, and Real Martial Art is recognized as an Official Committee within KMAIA.`,
+        highlight: `An official decision that Real Martial Art has become an independent committee within the international federation.`,
+        body: `With pride and appreciation, I announce my Life Membership in the Korean Martial Arts Instructors Association (KMAIA) and my official appointment as the Association's National Representative for Egypt (National Representative – Egypt), through the official appointment issued directly by the Association in Korea.
+
+REAL MARTIAL ART (RMA)
+
+This step is an important addition to our international journey, and a new opportunity to expand our network of relationships and cooperation with martial arts institutions worldwide, to exchange expertise and knowledge, and to open new horizons for cooperation and international reach.
+
+We affirm that RMA retains its full technical independence, its identity and its own methodology, and that we believe international cooperation is the path to developing martial arts and strengthening their presence globally.
+
+A Message of Thanks and Appreciation
+
+My sincere thanks and appreciation to Master Richard H. Hackworth for his trust, support and appreciation, and for his contribution to this important step. I value this trust and look forward to a future full of joint work and achievements.
+
+From Egypt to the world... RMA continues to build its international future!`,
+      },
+    },
+  },
   {
     id: "worldwide-alliance-2026",
     date: "2026-12-09T18:00:00.000Z",
@@ -126,6 +212,10 @@ export type ResolvedNewsPost = {
   canonicalPath: string;
   alternatePath: string;
   redirectTo?: string;
+  kicker?: string;
+  highlight?: string;
+  gallery?: { src: string; caption: string }[];
+  galleryTitle?: string;
 };
 
 export async function resolveNewsPost(
@@ -140,6 +230,13 @@ export async function resolveNewsPost(
       title: content.title,
       summary: content.summary,
       body: content.body,
+      kicker: content.kicker,
+      highlight: content.highlight,
+      gallery: stat.post.gallery?.map((item) => ({
+        src: item.src,
+        caption: item.caption[lang],
+      })),
+      galleryTitle: stat.post.galleryTitle?.[lang],
       image: stat.post.image,
       slug: stat.post.slug[lang],
       lang,
