@@ -24,14 +24,16 @@ export default function VerifyPage() {
     setResult(null);
     setNotFound(false);
 
-    const { data } = await supabase
-      .from("certificates")
-      .select("*")
-      .eq("certificate_id", search.trim())
-      .single();
+    // One certificate for one id. The certificates table itself is not
+    // readable by visitors any more, only this lookup function is.
+    const { data } = await supabase.rpc("verify_certificate", {
+      p_certificate_id: search.trim(),
+    });
 
-    if (data) {
-      setResult(data as Cert);
+    const row = Array.isArray(data) ? data[0] : data;
+
+    if (row) {
+      setResult(row as Cert);
     } else {
       setNotFound(true);
     }
