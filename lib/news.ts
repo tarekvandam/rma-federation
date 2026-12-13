@@ -36,9 +36,12 @@ export type StaticNewsPost = {
 };
 
 // KMAIA announcement images. One place for the three file names.
-const KMAIA_CARD = "/news-assets/kmaia-announcement-card.jpg";
-const KMAIA_CERT = "/news-assets/kmaia-life-membership-certificate.jpg";
-const KMAIA_LETTER = "/news-assets/kmaia-appointment-letter.jpg";
+const KMAIA_CARD =
+  "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1797147624593.jpg";
+const KMAIA_CERT =
+  "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1797147605719.jpg";
+const KMAIA_LETTER =
+  "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1797147616332.jpg";
 
 export const POSTER_IMAGE =
   "https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/1796849404629.jpg";
@@ -47,7 +50,27 @@ export const staticNewsPosts: StaticNewsPost[] = [
   {
     id: "kmaia-life-membership-2026",
     date: "2026-12-13T07:00:00.000Z",
-    image: "",
+    image: KMAIA_CARD,
+    galleryTitle: {
+      ar: "المستندات الرسمية",
+      en: "Official documents",
+    },
+    gallery: [
+      {
+        src: KMAIA_CERT,
+        caption: {
+          ar: "شهادة العضوية مدى الحياة من الاتحاد الكوري لمدربي الفنون القتالية (KMAIA) — رقم العضوية 120926، بتاريخ 9 ديسمبر 2026.",
+          en: "KMAIA Life Membership Certificate — Life Membership Number 120926, dated December 9, 2026.",
+        },
+      },
+      {
+        src: KMAIA_LETTER,
+        caption: {
+          ar: "خطاب التعيين الرسمي من الاتحاد، الموقّع من المدير الدولي Master Richard H. Hackworth، بتاريخ 9 ديسمبر 2026.",
+          en: "The official Letter of Appointment, signed by International Director Master Richard H. Hackworth, December 9, 2026.",
+        },
+      },
+    ],
     slug: {
       en: "kmaia-life-membership-national-representative-egypt",
       ar: "udwiyat-hayah-kmaia-mumathil-watani-misr",
