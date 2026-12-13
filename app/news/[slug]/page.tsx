@@ -87,6 +87,10 @@ export default async function NewsPostPage({ params }: PageProps) {
         title={post.title}
         body={post.body}
         image={post.image}
+        kicker={post.kicker}
+        highlight={post.highlight}
+        gallery={post.gallery}
+        galleryTitle={post.galleryTitle}
         otherLangHref={post.alternatePath}
         otherLangLabel="اقرأ بالعربية"
       />
