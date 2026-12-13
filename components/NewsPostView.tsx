@@ -2,8 +2,18 @@ import Link from "next/link";
 import type { NewsLang } from "@/lib/news";
 
 const copy = {
-  en: { back: "All news", kicker: "Press release" },
-  ar: { back: "كل الأخبار", kicker: "بيان صحفي" },
+  en: {
+    back: "All news",
+    kicker: "Press release",
+    decision: "The official decision",
+    open: "Open full size",
+  },
+  ar: {
+    back: "كل الأخبار",
+    kicker: "بيان صحفي",
+    decision: "القرار الرسمي",
+    open: "افتح الصورة بالحجم الكامل",
+  },
 };
 
 export default function NewsPostView({
@@ -11,6 +21,10 @@ export default function NewsPostView({
   title,
   body,
   image,
+  kicker,
+  highlight,
+  gallery,
+  galleryTitle,
   otherLangHref,
   otherLangLabel,
 }: {
@@ -18,10 +32,15 @@ export default function NewsPostView({
   title: string;
   body: string;
   image: string;
+  kicker?: string;
+  highlight?: string;
+  gallery?: { src: string; caption: string }[];
+  galleryTitle?: string;
   otherLangHref: string;
   otherLangLabel: string;
 }) {
   const rtl = lang === "ar";
+  const hasGallery = Boolean(gallery && gallery.length > 0);
 
   return (
     <main
@@ -45,7 +64,7 @@ export default function NewsPostView({
         </div>
 
         <p className="mb-4 text-xs uppercase tracking-[0.4em] text-red-400/80">
-          {copy[lang].kicker}
+          {kicker || copy[lang].kicker}
         </p>
 
         <h1
@@ -56,7 +75,22 @@ export default function NewsPostView({
           {title}
         </h1>
 
-        {image ? (
+        {highlight ? (
+          <div
+            className={`mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-5 sm:px-6 sm:py-6 ${
+              rtl ? "text-right" : ""
+            }`}
+          >
+            <p className="mb-2 text-xs uppercase tracking-[0.35em] text-red-300/80">
+              {copy[lang].decision}
+            </p>
+            <p className="text-lg font-semibold leading-8 text-white sm:text-xl sm:leading-9">
+              {highlight}
+            </p>
+          </div>
+        ) : null}
+
+        {image && !hasGallery ? (
           <img
             src={image}
             alt={title}
@@ -71,6 +105,43 @@ export default function NewsPostView({
         >
           {body}
         </div>
+
+        {hasGallery ? (
+          <section className={rtl ? "mt-14 text-right" : "mt-14"}>
+            <h2 className="mb-6 text-xs uppercase tracking-[0.4em] text-red-400/80">
+              {galleryTitle || copy[lang].kicker}
+            </h2>
+            <div className="space-y-10">
+              {gallery!.map((item) => (
+                <figure key={item.src} className="m-0">
+                  <a
+                    href={item.src}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block rounded-2xl border border-zinc-800 bg-zinc-950 p-2 transition hover:border-red-600/50"
+                  >
+                    <img
+                      src={item.src}
+                      alt={item.caption}
+                      className="w-full rounded-xl"
+                    />
+                  </a>
+                  <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm leading-7 text-gray-400">
+                    <span>{item.caption}</span>
+                    <a
+                      href={item.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-red-400 transition hover:text-white"
+                    >
+                      {copy[lang].open}
+                    </a>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </article>
     </main>
   );
