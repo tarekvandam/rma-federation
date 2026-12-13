@@ -51,26 +51,6 @@ export const staticNewsPosts: StaticNewsPost[] = [
     id: "kmaia-life-membership-2026",
     date: "2026-12-13T07:00:00.000Z",
     image: KMAIA_CARD,
-    galleryTitle: {
-      ar: "المستندات الرسمية",
-      en: "Official documents",
-    },
-    gallery: [
-      {
-        src: KMAIA_CERT,
-        caption: {
-          ar: "شهادة العضوية مدى الحياة من الاتحاد الكوري لمدربي الفنون القتالية (KMAIA) — رقم العضوية 120926، بتاريخ 9 ديسمبر 2026.",
-          en: "KMAIA Life Membership Certificate — Life Membership Number 120926, dated December 9, 2026.",
-        },
-      },
-      {
-        src: KMAIA_LETTER,
-        caption: {
-          ar: "خطاب التعيين الرسمي من الاتحاد، الموقّع من المدير الدولي Master Richard H. Hackworth، بتاريخ 9 ديسمبر 2026.",
-          en: "The official Letter of Appointment, signed by International Director Master Richard H. Hackworth, December 9, 2026.",
-        },
-      },
-    ],
     slug: {
       en: "kmaia-life-membership-national-representative-egypt",
       ar: "udwiyat-hayah-kmaia-mumathil-watani-misr",
@@ -115,6 +95,26 @@ My sincere thanks and appreciation to Master Richard H. Hackworth for his trust,
 From Egypt to the world... RMA continues to build its international future!`,
       },
     },
+    galleryTitle: {
+      en: `Official documents`,
+      ar: `المستندات الرسمية`,
+    },
+    gallery: [
+      {
+        src: KMAIA_CERT,
+        caption: {
+          en: `Life Membership Number 120926, dated December 9, 2026`,
+          ar: `عضوية مدى الحياة رقم 120926، بتاريخ 9 ديسمبر 2026`,
+        },
+      },
+      {
+        src: KMAIA_LETTER,
+        caption: {
+          en: `Signed by International Director Master Richard H. Hackworth`,
+          ar: `موقّع من المدير الدولي الماستر ريتشارد هـ. هاكورث`,
+        },
+      },
+    ],
   },
   {
     id: "worldwide-alliance-2026",
