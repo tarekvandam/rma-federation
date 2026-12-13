@@ -89,6 +89,10 @@ export default async function ArabicNewsPostPage({ params }: PageProps) {
         title={post.title}
         body={post.body}
         image={post.image}
+        kicker={post.kicker}
+        highlight={post.highlight}
+        gallery={post.gallery}
+        galleryTitle={post.galleryTitle}
         otherLangHref={post.alternatePath}
         otherLangLabel="Read in English"
       />
