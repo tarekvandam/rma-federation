@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "../../../lib/supabase";
+import { checkImageFile } from "../../../lib/imageUpload";
 
 type Promotion = { belt: string; date: string };
 type Submission = {
@@ -67,13 +68,21 @@ export default function AdminPlayersPage() {
     if (!editing) return;
     let imageUrl = editing.image;
     if (editImage) {
+      const problem = checkImageFile(editImage);
+      if (problem) {
+        alert(problem);
+        return;
+      }
       setUploading(true);
       const ext = editImage.name.split(".").pop();
       const fn = `${Date.now()}.${ext}`;
       const { error: uploadError } = await supabase.storage.from("news-images").upload(fn, editImage);
-      if (!uploadError) {
-        imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fn}`;
+      if (uploadError) {
+        alert("The photo could not be uploaded: " + uploadError.message);
+        setUploading(false);
+        return;
       }
+      imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fn}`;
       setUploading(false);
     }
     await supabase.from("player_submissions").update({
