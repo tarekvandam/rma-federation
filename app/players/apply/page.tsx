@@ -13,7 +13,7 @@ export default function PlayerApplyPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [submissionId, setSubmissionId] = useState("");
+  const [editToken, setEditToken] = useState("");
 
   const beltOptions = [
     "White",
@@ -62,7 +62,7 @@ export default function PlayerApplyPage() {
       }
     }
 
-    const { data: newId, error } = await supabase.rpc("create_player_submission", {
+    const { data: created, error } = await supabase.rpc("player_submit", {
       p_name: name,
       p_image: imageUrl,
       p_belt: beltColor,
@@ -72,15 +72,17 @@ export default function PlayerApplyPage() {
 
     setUploading(false);
 
-    if (!error && newId) {
-      setSubmissionId(newId as string);
+    // The edit link carries a secret token, not the row id.
+    const token = (created as { token?: string } | null)?.token;
+    if (!error && token) {
+      setEditToken(token);
       setSubmitted(true);
     } else {
       alert("Error submitting: " + error?.message || "Unknown error");
     }
   }
 
-  const editLink = typeof window !== "undefined" ? `${window.location.origin}/players/edit/${submissionId}` : "";
+  const editLink = typeof window !== "undefined" ? `${window.location.origin}/players/edit/${editToken}` : "";
 
   if (submitted) {
     return (
@@ -91,7 +93,7 @@ export default function PlayerApplyPage() {
           <p className="text-gray-400 text-lg mb-6">
             Your information has been submitted. The federation admin will review it and approve it shortly.
           </p>
-          {submissionId && (
+          {editToken && (
             <div className="bg-zinc-800 rounded-2xl p-5 border border-zinc-700">
               <p className="text-sm text-gray-400 mb-2">Edit Link (save this!)</p>
               <a href={editLink} className="text-sky-400 hover:text-sky-300 text-sm break-all underline underline-offset-2">
