@@ -273,21 +273,27 @@ function VerifyForm() {
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setResult(null);
     setNotFound(false);
+    setRateLimited(false);
 
-    const { data } = await supabase
-      .from("certificates")
-      .select("*")
-      .eq("certificate_id", search.trim())
-      .single();
+    // Visitors cannot read the certificates table, so this goes through the
+    // same lookup function /verify uses (and shares its rate limit).
+    const { data, error } = await supabase.rpc("verify_certificate", {
+      p_certificate_id: search.trim(),
+    });
 
-    if (data) {
-      setResult(data);
+    const row = Array.isArray(data) ? data[0] : data;
+
+    if (row) {
+      setResult(row);
+    } else if (error && String(error.message).includes("rate_limited")) {
+      setRateLimited(true);
     } else {
       setNotFound(true);
     }
@@ -313,6 +319,20 @@ function VerifyForm() {
           {loading ? "..." : v.verify}
         </button>
       </form>
+
+      {rateLimited && (
+        <div className="bg-black/50 border border-amber-600/30 rounded-2xl p-6 text-center">
+          <p className="text-4xl mb-3">⏳</p>
+          <h3 className="text-lg font-bold text-amber-400 mb-1">
+            {locale === "ar" ? "محاولات كتير" : "Too many checks"}
+          </h3>
+          <p className="text-sm text-gray-400">
+            {locale === "ar"
+              ? "جربت تشوف شهادات كتير في آخر دقيقة. استنى دقيقة وجرب تاني."
+              : "You have checked a lot of certificates in the last minute. Wait a minute and try again."}
+          </p>
+        </div>
+      )}
 
       {notFound && (
         <div className="bg-black/50 border border-red-600/30 rounded-2xl p-6 text-center">
