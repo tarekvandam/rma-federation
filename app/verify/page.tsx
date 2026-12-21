@@ -22,11 +22,37 @@ export default function VerifyPage() {
     e.preventDefault();
     setLoading(true);
     setResult(null);
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+type Cert = {
+  certificate_id: string;
+  holder_name: string;
+  belt: string;
+  issue_date: string;
+  trainer: string;
+  status: string;
+};
+
+export default function VerifyPage() {
+  const [search, setSearch] = useState("");
+  const [result, setResult] = useState<Cert | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
+
+  async function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setResult(null);
     setNotFound(false);
+    setRateLimited(false);
 
     // One certificate for one id. The certificates table itself is not
-    // readable by visitors any more, only this lookup function is.
-    const { data } = await supabase.rpc("verify_certificate", {
+    // readable by visitors any more, only this lookup function is, and the
+    // function refuses a caller who asks more than ten times a minute.
+    const { data, error } = await supabase.rpc("verify_certificate", {
       p_certificate_id: search.trim(),
     });
 
@@ -34,6 +60,8 @@ export default function VerifyPage() {
 
     if (row) {
       setResult(row as Cert);
+    } else if (error && String(error.message).includes("rate_limited")) {
+      setRateLimited(true);
     } else {
       setNotFound(true);
     }
@@ -72,6 +100,14 @@ export default function VerifyPage() {
             {loading ? "..." : "Verify"}
           </button>
         </form>
+
+        {rateLimited && (
+          <div className="bg-zinc-900 border border-amber-600/30 rounded-3xl p-8 text-center">
+            <p className="text-5xl mb-4">⏳</p>
+            <h2 className="text-2xl font-bold text-amber-400 mb-2">Too many checks</h2>
+            <p className="text-gray-400">You have checked a lot of certificates in the last minute. Wait a minute and try again.</p>
+          </div>
+        )}
 
         {notFound && (
           <div className="bg-zinc-900 border border-red-600/30 rounded-3xl p-8 text-center">
