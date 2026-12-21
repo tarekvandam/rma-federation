@@ -16,7 +16,8 @@ const beltOptions = [
 export default function PlayerEditPage() {
   const params = useParams();
   const router = useRouter();
-  const id = params.id as string;
+  // The URL segment is the player's secret edit token, not the row id.
+  const token = params.id as string;
 
   const [name, setName] = useState("");
   const [beltColor, setBeltColor] = useState("");
@@ -34,7 +35,7 @@ export default function PlayerEditPage() {
 
   useEffect(() => {
     async function load() {
-      const { data: rows, error: fetchError } = await supabase.rpc("get_player_for_edit", { p_id: id });
+      const { data: rows, error: fetchError } = await supabase.rpc("player_edit_get", { p_token: token });
       const data = Array.isArray(rows) ? rows[0] : rows;
 
       if (fetchError || !data) {
@@ -52,7 +53,7 @@ export default function PlayerEditPage() {
       setLoading(false);
     }
     load();
-  }, [id]);
+  }, [token]);
 
   function addPromotion() {
     if (!newPromoBelt || !newPromoDate) return;
@@ -90,8 +91,8 @@ export default function PlayerEditPage() {
       }
     }
 
-    const { error: updateError } = await supabase.rpc("update_player_public", {
-      p_id: id,
+    const { error: updateError } = await supabase.rpc("player_edit_save", {
+      p_token: token,
       p_name: name,
       p_belt: beltColor,
       p_date: dateObtained,
@@ -136,7 +137,7 @@ export default function PlayerEditPage() {
           <p className="text-gray-400 text-lg mb-6">
             Your changes have been saved.
           </p>
-          <a href={`/players/edit/${id}`} className="text-sky-400 hover:text-sky-300 underline underline-offset-2">
+          <a href={`/players/edit/${token}`} className="text-sky-400 hover:text-sky-300 underline underline-offset-2">
             Continue editing
           </a>
         </div>
