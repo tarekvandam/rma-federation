@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { supabase } from "../../../lib/supabase";
+import { checkImageFile } from "../../../lib/imageUpload";
 
 export default function PlayerApplyPage() {
   const [name, setName] = useState("");
@@ -44,6 +45,12 @@ export default function PlayerApplyPage() {
 
     let imageUrl = "";
     if (selectedFile) {
+      const problem = checkImageFile(selectedFile);
+      if (problem) {
+        alert(problem);
+        setUploading(false);
+        return;
+      }
       const ext = selectedFile.name.split(".").pop();
       const fileName = `player_${Date.now()}.${ext}`;
       const res = await fetch(
@@ -57,9 +64,12 @@ export default function PlayerApplyPage() {
           body: selectedFile,
         }
       );
-      if (res.ok) {
-        imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fileName}`;
+      if (!res.ok) {
+        alert("The photo could not be uploaded. Please try again with a JPG, PNG or WebP image.");
+        setUploading(false);
+        return;
       }
+      imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fileName}`;
     }
 
     const { data: created, error } = await supabase.rpc("player_submit", {
