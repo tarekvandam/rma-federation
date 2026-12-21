@@ -6,6 +6,7 @@ import { supabase } from "../../../lib/supabase";
 type Promotion = { belt: string; date: string };
 type Submission = {
   id: string;
+  edit_token: string;
   name: string;
   image: string;
   belt_color: string;
@@ -132,8 +133,8 @@ export default function AdminPlayersPage() {
     fetchData();
   }
 
-  function copyEditLink(id: string, name: string) {
-    navigator.clipboard.writeText(`https://rma-federation.vercel.app/players/edit/${id}`);
+  function copyEditLink(token: string, name: string) {
+    navigator.clipboard.writeText(`https://rma-federation.vercel.app/players/edit/${token}`);
     alert(`✅ Edit link copied for "${name}"`);
   }
 
@@ -154,7 +155,7 @@ export default function AdminPlayersPage() {
                 {item.date_obtained && <span className="text-gray-500 text-sm ml-2">Since {item.date_obtained}</span>}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => copyEditLink(item.id, item.name)}
+                <button onClick={() => copyEditLink(item.edit_token, item.name)}
                   className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-indigo-700 transition" title="Copy edit link">🔗</button>
                 {showAction && (
                   <>
@@ -198,7 +199,7 @@ export default function AdminPlayersPage() {
               <div className="flex-1">
                 <div className="flex items-center justify-between">
                   <p className="font-bold text-white text-lg">{item.name}</p>
-                  <button onClick={() => copyEditLink(item.id, item.name)}
+                  <button onClick={() => copyEditLink(item.edit_token, item.name)}
                     className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-indigo-700 transition" title="Copy edit link">🔗</button>
                 </div>
               <div className="space-y-2 mt-2">
