@@ -25,7 +25,6 @@ export default function PlayerEditPage() {
   const [promotions, setPromotions] = useState<{ belt: string; date: string }[]>([]);
   const [newPromoBelt, setNewPromoBelt] = useState("");
   const [newPromoDate, setNewPromoDate] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [existingImage, setExistingImage] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -71,25 +70,10 @@ export default function PlayerEditPage() {
     setSaving(true);
     setError("");
 
-    let imageUrl = existingImage;
-    if (selectedFile) {
-      const ext = selectedFile.name.split(".").pop();
-      const fileName = `player_${Date.now()}.${ext}`;
-      const res = await fetch(
-        `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/news-images/${fileName}`,
-        {
-          method: "POST",
-          headers: {
-            apikey: "sb_publishable_7p64Ye0CsqkP9Iny8QQsTA_y0KRCOIn",
-            Authorization: "Bearer sb_publishable_7p64Ye0CsqkP9Iny8QQsTA_y0KRCOIn",
-          },
-          body: selectedFile,
-        }
-      );
-      if (res.ok) {
-        imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fileName}`;
-      }
-    }
+    // Photos are changed by the federation from the admin panel: the bucket no
+    // longer accepts anonymous writes, so this page saves the profile and
+    // leaves the photo as it is.
+    const imageUrl = existingImage;
 
     const { error: updateError } = await supabase.rpc("player_edit_save", {
       p_token: token,
@@ -156,7 +140,7 @@ export default function PlayerEditPage() {
             Update Your <span className="text-sky-500">Profile</span>
           </h1>
           <p className="text-gray-400">
-            Edit your name, photo, and belt history. New belts will be reviewed by the admin.
+            Edit your name and belt history. New belts will be reviewed by the admin.
           </p>
         </div>
 
@@ -172,8 +156,9 @@ export default function PlayerEditPage() {
             {existingImage && (
               <img src={existingImage} alt={name} className="w-24 h-24 object-cover rounded-xl mb-2" />
             )}
-            <input type="file" accept="image/*" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-700 cursor-pointer" />
+            <p className="text-sm text-gray-400 bg-black border border-zinc-700 p-3 rounded-xl">
+              Photos are added by the federation. To send a new one, reply to the message you got with this link.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
