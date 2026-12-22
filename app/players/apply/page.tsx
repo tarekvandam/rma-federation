@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { supabase } from "../../../lib/supabase";
-import { checkImageFile } from "../../../lib/imageUpload";
 
 export default function PlayerApplyPage() {
   const [name, setName] = useState("");
@@ -11,7 +10,6 @@ export default function PlayerApplyPage() {
   const [promotions, setPromotions] = useState<{ belt: string; date: string }[]>([]);
   const [newPromoBelt, setNewPromoBelt] = useState("");
   const [newPromoDate, setNewPromoDate] = useState("");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [editToken, setEditToken] = useState("");
@@ -43,34 +41,10 @@ export default function PlayerApplyPage() {
     e.preventDefault();
     setUploading(true);
 
-    let imageUrl = "";
-    if (selectedFile) {
-      const problem = checkImageFile(selectedFile);
-      if (problem) {
-        alert(problem);
-        setUploading(false);
-        return;
-      }
-      const ext = selectedFile.name.split(".").pop();
-      const fileName = `player_${Date.now()}.${ext}`;
-      const res = await fetch(
-        `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/news-images/${fileName}`,
-        {
-          method: "POST",
-          headers: {
-            apikey: "sb_publishable_7p64Ye0CsqkP9Iny8QQsTA_y0KRCOIn",
-            Authorization: "Bearer sb_publishable_7p64Ye0CsqkP9Iny8QQsTA_y0KRCOIn",
-          },
-          body: selectedFile,
-        }
-      );
-      if (!res.ok) {
-        alert("The photo could not be uploaded. Please try again with a JPG, PNG or WebP image.");
-        setUploading(false);
-        return;
-      }
-      imageUrl = `https://bqedictvigmpxscbjboq.supabase.co/storage/v1/object/public/news-images/${fileName}`;
-    }
+    // Photo upload from this page is closed: the bucket no longer accepts
+    // anonymous writes. The application goes in without a photo and the
+    // federation adds it from the admin panel.
+    const imageUrl = "";
 
     const { data: created, error } = await supabase.rpc("player_submit", {
       p_name: name,
@@ -143,8 +117,9 @@ export default function PlayerApplyPage() {
 
           <div>
             <label className="block text-sm text-gray-400 mb-1">Your Photo</label>
-            <input type="file" accept="image/*" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer" />
+            <p className="text-sm text-gray-400 bg-black border border-zinc-700 p-3 rounded-xl">
+              Photo upload is closed for now. Send the form without a photo and the federation will ask you for one.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
